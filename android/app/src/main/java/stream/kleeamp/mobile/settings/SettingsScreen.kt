@@ -614,7 +614,7 @@ private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
 
 /**
  * A theme row that shows the theme rather than describing it: ground, accent,
- * ink and amber as swatches. A list of twenty-two names tells you nothing;
+ * ink and amber as swatches. A list of twenty-three names tells you nothing;
  * four squares tell you everything that matters at a glance.
  */
 @Composable

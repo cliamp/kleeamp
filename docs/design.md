@@ -43,19 +43,21 @@ Five palettes are hand-built:
 | `light` | light | `#F4F8F5` | `#007C2F` | Accent darkened for 4.5:1 on paper. |
 | `amber` | dark | `#100B07` | `#F9AA60` | Dark's own lightness and chroma rotated to the accent hue. |
 
-`system` resolves to `oxide` or `oxide-light` by device mode. Twenty-two more
+`system` resolves to `oxide` or `oxide-light` by device mode. Twenty-three more
 come from `OmarchyThemes.kt`, generated from the `colors.toml` of every theme
-Omarchy ships — catppuccin, everforest, gruvbox, kanagawa, nord, rose-pine,
-tokyo-night, vantablack and the rest. That file is generated; regenerate it
-rather than hand-editing.
+Omarchy offers on this machine — catppuccin, everforest, gruvbox, kanagawa, nord, rose-pine,
+tokyo-night, vantablack and the rest. That file is generated; regenerate it with
+`python3 android/tools/gen_omarchy_themes.py` rather than hand-editing.
 
 A `colors.toml` gives grounds, inks and hues but no hairlines, bevels or meter
-cells, so those are derived by blending ground toward ink at fixed ratios. Two
-values are computed rather than read: `onAccent` is picked from the accent's own
-luminance, because a pale accent needs dark text and a dark one needs light and
-deciding by theme mode gets that wrong about half the time; `unlit` is the
-ground blended slightly toward the accent, so the brick grid belongs to the
-theme instead of sitting on it.
+cells, so those are derived by blending ground toward ink at fixed ratios.
+`accent`, `amber` and `destructiveInk` are nudged in oklch lightness only until
+they reach 4.5:1 on the panel. `onAccent` is picked from the raw accent's own
+luminance, because a pale accent needs dark text and a darker one needs the ink
+darkened; `unlit` is the ground blended slightly toward the accent, so the brick
+grid belongs to the theme instead of sitting on it. The ink ramp comes from the
+theme's own `dark_foreground`, `muted` and `selection` at 5.8:1, 5.2:1 and
+4.5:1 on the panel.
 
 **Rules that survive every palette.** Amber means "this lives somewhere else" —
 a remote host, a reconnecting stream — and nothing else. Red is only ever

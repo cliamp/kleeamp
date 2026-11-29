@@ -219,10 +219,10 @@ with is not included, and does not need to be, because the artboards are plain H
 CSS and the font link and keyframes still apply from the body.
 
 The five built-in palettes in `ui/theme/Palette.kt` began as sRGB conversions of the
-concept's oklch values; `ui/theme/OmarchyThemes.kt` adds twenty-two more, generated from
-the themes Omarchy ships. Two rules worth repeating: amber means "this lives somewhere
-else" and nothing else, red is only ever destructive, and there is never a third accent
-hue.
+concept's oklch values; `ui/theme/OmarchyThemes.kt` adds twenty-three more, generated
+from the themes Omarchy offers by `tools/gen_omarchy_themes.py`. Two rules worth
+repeating: amber means "this lives somewhere else" and nothing else, red is only ever
+destructive, and there is never a third accent hue.
 
 ### Custom themes (for now: JSON files only)
 

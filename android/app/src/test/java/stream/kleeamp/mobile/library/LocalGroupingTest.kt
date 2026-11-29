@@ -100,6 +100,11 @@ class LocalGroupingTest {
         assertEquals(listOf("apple", "zebra"), artistsOf(songs).map { it.name })
     }
 
+    @Test fun browseAlbumNameMatchesTheAlbumsTab() {
+        assertEquals("Mix", song("t1", album = "Mix").browseAlbumName())
+        assertEquals("unknown album", song("t2", album = " ").browseAlbumName())
+    }
+
     @Test fun browseArtistNamePrefersAlbumArtist() {
         val tagged = song("t1", artist = "Alan Walker, Ava Max", albumArtist = "Alan Walker")
         assertEquals("Alan Walker", tagged.browseArtistName())

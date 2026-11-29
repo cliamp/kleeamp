@@ -292,6 +292,15 @@ fun LibrarySmartPlaylistPane(
         // favourites/recent offer neither.
         menuFor?.let { s ->
             val downloaded = pl?.kind == SmartKind.Downloads
+            // Same names the Albums/Artists tabs group under, so the jump
+            // opens a page that actually contains this song.
+            val localSong = s.source == StationSource.Local && pl?.kind == SmartKind.LocalSongs
+            val openSongAlbum: (() -> Unit)? = if (localSong) {
+                { onOpenAlbum(s.browseAlbumName(), s.albumArtist) }
+            } else null
+            val openSongArtist: (() -> Unit)? = if (localSong) {
+                { onOpenArtist(s.browseArtistName(), s.url) }
+            } else null
             ContextMenuSheet(
                 title = s.name,
                 subtitle = smartMenuSubtitle(s),
@@ -323,6 +332,8 @@ fun LibrarySmartPlaylistPane(
                             vm.onEvent(SmartPlaylistViewModel.Event.ToggleFavorite(s))
                         },
                         onAddToPlaylist = { onAddToPlaylist(s) },
+                        onOpenAlbum = openSongAlbum,
+                        onOpenArtist = openSongArtist,
                         onInfo = { onOpenSongInfo(s) },
                     ),
                 ),

@@ -93,6 +93,9 @@ data class MenuSubject(
     val onQueue: (() -> Unit)? = null,
     val onToggleFavorite: (() -> Unit)? = null,
     val onAddToPlaylist: (() -> Unit)? = null,
+    /** Navigate to this song's album/artist page; absent when the song has none to open. */
+    val onOpenAlbum: (() -> Unit)? = null,
+    val onOpenArtist: (() -> Unit)? = null,
     val onDownload: (() -> Unit)? = null,
     val onPauseDownload: (() -> Unit)? = null,
     val onResumeDownload: (() -> Unit)? = null,
@@ -202,6 +205,31 @@ fun menuActions(s: MenuSubject): List<MenuAction> {
                     subtitle = "save to an existing or new playlist",
                     icon = KleeampIcons.PlaylistAdd,
                     onClick = pick,
+                ),
+            )
+        }
+        // Local songs can jump straight to the album and artist pages that
+        // already exist in the library, using the same names the browse tabs
+        // group them under.
+        s.onOpenAlbum?.let { open ->
+            add(
+                MenuAction(
+                    id = "go-album",
+                    label = "Go to Album",
+                    subtitle = "open this song's album view",
+                    icon = KleeampIcons.Grid,
+                    onClick = open,
+                ),
+            )
+        }
+        s.onOpenArtist?.let { open ->
+            add(
+                MenuAction(
+                    id = "go-artist",
+                    label = "Go to Artist",
+                    subtitle = "open this song's artist view",
+                    icon = KleeampIcons.Headphones,
+                    onClick = open,
                 ),
             )
         }

@@ -54,6 +54,8 @@ import stream.kleeamp.mobile.library.LocalSongsTab
 import stream.kleeamp.mobile.library.PlaylistMemberRow
 import stream.kleeamp.mobile.library.albumsOf
 import stream.kleeamp.mobile.library.artistsOf
+import stream.kleeamp.mobile.library.browseAlbumName
+import stream.kleeamp.mobile.library.browseArtistName
 import stream.kleeamp.mobile.library.matching
 import stream.kleeamp.mobile.model.Station
 import stream.kleeamp.mobile.prefs.PlaylistSort
@@ -337,6 +339,8 @@ fun ProviderSongsPane(
                                 vm.onEvent(ProviderSongsViewModel.Event.ToggleFavorite(s))
                             },
                             onAddToPlaylist = { onAddToPlaylist(s) },
+                            onOpenAlbum = { onOpenAlbum(s.browseAlbumName(), s.albumArtist) },
+                            onOpenArtist = { onOpenArtist(s.browseArtistName(), s.url) },
                             onInfo = if (fav) onInfo?.let { show -> { show(s) } } else null,
                         ),
                     ),

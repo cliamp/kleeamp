@@ -200,6 +200,13 @@ fun artistsOf(songs: List<Station>): List<ArtistGroup> {
         .sortedBy { it.name.lowercase() }
 }
 
+/**
+ * The album a song is filed under for browse: its album tag, or the same
+ * "unknown album" row the albums tab uses when the tag is missing. Menu
+ * navigation uses this so it lands on the group the song actually appears in.
+ */
+fun Station.browseAlbumName(): String = album.ifBlank { "unknown album" }
+
 /** Local-songs sub-tabs: the flat list plus album and artist categories. */
 enum class LocalSongsTab(val label: String) {
     Songs("songs"), Albums("albums"), Artists("artists"),
@@ -243,7 +250,7 @@ fun albumsOf(songs: List<Station>): List<AlbumGroup> {
     val byKey = LinkedHashMap<String, MutableList<Station>>()
     val meta = LinkedHashMap<String, Pair<String, String>>()
     songs.forEach { s ->
-        val album = s.album.ifBlank { "unknown album" }
+        val album = s.browseAlbumName()
         val albumArtist = s.albumArtist
         val key = "${albumArtist.lowercase()}\u0001${album.lowercase()}"
         val list = byKey.getOrPut(key) { mutableListOf() }

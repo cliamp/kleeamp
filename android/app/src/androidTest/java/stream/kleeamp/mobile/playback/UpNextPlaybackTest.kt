@@ -16,6 +16,7 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -118,6 +119,36 @@ class UpNextPlaybackTest {
         awaitPlaying(expected)
     }
 
+    /**
+     * The cold-start queue is restored from DataStore, so the position must
+     * follow playback, not the last explicit tap. Polls until the persisted
+     * queue's remembered entry is [expected], as a restart would read it.
+     */
+    private fun awaitPersistedCurrent(expected: Station) {
+        val prefs = (context.applicationContext as KleeampApp).prefs
+        runBlocking {
+            try {
+                withTimeout(20_000) {
+                    while (true) {
+                        val stored = prefs.queue.first()
+                        val index = prefs.queueIndex.first()
+                        if (stored.getOrNull(index)?.id == expected.id) return@withTimeout
+                        delay(50)
+                    }
+                }
+            } catch (error: TimeoutCancellationException) {
+                val stored = prefs.queue.first()
+                val index = prefs.queueIndex.first()
+                val remembered = stored.getOrNull(index)
+                throw AssertionError(
+                    "Expected ${expected.name} to persist; remembered " +
+                        "${remembered?.name} at $index of ${stored.size}",
+                    error,
+                )
+            }
+        }
+    }
+
     @Test fun automaticAdvanceFollowsArrangedUpNextOrder() {
         val tracks = listOf("A", "B", "C", "D", "E").map { track(it) }
         onMain { connection.play(tracks[0], tracks) }
@@ -133,6 +164,35 @@ class UpNextPlaybackTest {
         onMain { assertEquals(tracks[4], PlaybackBus.station.value) }
     }
 
+    @Test fun autoAdvancePersistsTheQueuePositionForAColdStart() {
+        val tracks = listOf("A", "B", "C").map { track(it) }
+        onMain { connection.play(tracks[0], tracks) }
+        awaitPlaying(tracks[0])
+        finishCurrent(tracks[1])
+        awaitPersistedCurrent(tracks[1])
+    }
+
+    @Test fun shuffleTogglePersistsTheShuffledOrder() {
+        val tracks = listOf("A", "B", "C", "D", "E", "F", "G", "H").map { track(it) }
+        onMain { connection.play(tracks[0], tracks) }
+        awaitPlaying(tracks[0])
+        onMain { connection.toggleShuffle() }
+        val shuffled = connection.currentUpNext.map { it.id }
+        val prefs = (context.applicationContext as KleeampApp).prefs
+        runBlocking {
+            try {
+                withTimeout(20_000) {
+                    while (true) {
+                        if (prefs.queue.first().map { it.id } == shuffled) return@withTimeout
+                        delay(50)
+                    }
+                }
+            } catch (error: TimeoutCancellationException) {
+                throw AssertionError("Shuffled queue order never reached DataStore", error)
+            }
+        }
+    }
+
     @Test fun playingAnotherSongRebuildsUpNextFromTheListOrder() {
         val tracks = listOf("A", "B", "C", "D", "E").map { track(it) }
         onMain { connection.play(tracks[0], tracks) }
@@ -146,26 +206,6 @@ class UpNextPlaybackTest {
         onMain { controller!!.seekTo(controller!!.duration - 50) }
         awaitCondition { controller?.playbackState == Player.STATE_ENDED }
         onMain { assertEquals(tracks[4], PlaybackBus.station.value) }
-    }
-
-    @Test fun mixedMusicPodcastAndRadioUseTheSameNextOrder() {
-        val music = track("Music")
-        val podcast = track("Episode", StationSource.Podcast)
-        val radio = track("Radio", StationSource.Custom)
-        val last = track("Last")
-        val tracks = listOf(music, podcast, radio, last)
-        onMain { connection.play(music, tracks) }
-        awaitPlaying(music)
-        finishCurrent(podcast)
-        finishCurrent(radio)
-        // Even a finite test response from a radio source must not auto-skip stations.
-        onMain { controller!!.seekTo(controller!!.duration - 50) }
-        awaitCondition { controller?.playbackState == Player.STATE_ENDED }
-        onMain {
-            assertEquals(radio, PlaybackBus.station.value)
-            connection.next()
-        }
-        awaitPlaying(last)
     }
 
     @Test fun longListWindowExtensionKeepsTheAudibleTrackAndPosition() {

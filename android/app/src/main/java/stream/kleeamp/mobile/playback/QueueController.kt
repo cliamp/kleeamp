@@ -520,6 +520,9 @@ internal class QueueController(
         val playWindow = model.rewindow(anchor.baseIndex)
         val slice = playWindow.window
         val idx = playWindow.index
+        // The walk order changed under the same audible item. Persist now, so
+        // a restart keeps this shuffle instead of reopening the old order.
+        persistQueue()
         if (!(slice.all { it.isTrack } && slice.size > 1)) {
             // Anything else keeps the single-item shape play() gave it, and
             // that item is the current station itself: reordering the model
@@ -711,6 +714,10 @@ internal class QueueController(
             abs >= model.windowBase && abs < model.windowBase + q.size
         if (inWindow) {
             bridge.seekOrSlide(station, q, abs - model.windowBase, abs)
+            // A skip inside the loaded window only seeks Media3, so this is
+            // the one place the remembered cold-start position moves with it.
+            // After the seek is launched, so playback never waits on a write.
+            if (targetInWindow) persistQueue()
         } else {
             startPlayback(station, src, preserveOrder = true, sourceIndex = abs)
         }
@@ -1051,6 +1058,11 @@ internal class QueueController(
         if (resolved.id != PlaybackBus.station.value?.id) {
             PlaybackBus.publishStation(resolved)
             history.record(resolved)
+            // Media3 auto-advances through the loaded window without going
+            // through play()/applyNavigation, so a queue written only at those
+            // choke points kept the position it had when playback started -
+            // a cold start then reopened at the beginning of the list.
+            persistQueue()
         }
     }
 
@@ -1059,11 +1071,15 @@ internal class QueueController(
      * could be appended: repeat-one replays the audible item, repeat-all
      * wraps past the tail, otherwise the next item plays. Called from sync.
      * Live streams never end on their own, so repeat-one cannot stall one;
-     * anything actually reporting ended is finite and may repeat.
+     * anything actually reporting ended is finite and may repeat. Radio and
+     * other non-track sources stay put even if a finite response ends: they
+     * are stations, not queue items, so they must not auto-skip to the next
+     * station.
      */
     internal fun advanceOnEnded(changingPlayback: Boolean, ended: Boolean) {
         if (changingPlayback || !ended) return
-        if (model.currentUpNext.getOrNull(model.currentIndex) == null) return
+        val current = model.currentUpNext.getOrNull(model.currentIndex) ?: return
+        if (!current.isTrack) return
         when (model.repeatMode) {
             RepeatMode.One -> bridge.replayCurrent()
             RepeatMode.All -> {

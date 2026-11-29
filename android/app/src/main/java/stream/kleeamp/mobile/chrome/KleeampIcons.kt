@@ -128,39 +128,43 @@ object KleeampIcons {
         "M2.2 14.6v-3.2h3.2",
     )
 
-    /** Looped arrows: two straight shafts with wedge heads, Shuffle-style. */
-    val Repeat = stroked(
-        18f, 14f, 1.8f,
-        "M1.5 3.5H12.5",
-        "M10 1.7L12.5 3.5L10 5.3",
-        "M16.5 10.5H5.5",
-        "M8 8.7L5.5 10.5L8 12.3",
+    /**
+     * Repeat geometry: two open arcs with solid triangular heads, so the
+     * arrows read at 15dp instead of turning into notches on a thick ring.
+     */
+    private val RepeatArcs = arrayOf(
+        "M3.36 6.95A6 6 0 0 1 14.64 6.95",
+        "M14.64 11.05A6 6 0 0 1 3.36 11.05",
+    )
+    private val RepeatHeads = arrayOf(
+        "M15.8 10.15L12.76 7.63L16.52 6.27z",
+        "M2.2 7.85L5.24 10.37L1.48 11.73z",
     )
 
-    /**
-     * Repeat-one: the same loop with a single filled dot for the single
-     * item, clear of both shafts. One vector glyph, no text badge.
-     */
-    val RepeatOne: ImageVector = ImageVector.Builder(
-        defaultWidth = 18.dp, defaultHeight = 14.dp,
-        viewportWidth = 18f, viewportHeight = 14f,
+    private fun repeatGlyph(one: Boolean): ImageVector = ImageVector.Builder(
+        defaultWidth = 18.dp, defaultHeight = 18.dp,
+        viewportWidth = 18f, viewportHeight = 18f,
     ).apply {
-        for (d in arrayOf(
-            "M1.5 3.5H12.5",
-            "M10 1.7L12.5 3.5L10 5.3",
-            "M16.5 10.5H5.5",
-            "M8 8.7L5.5 10.5L8 12.3",
-        )) {
+        RepeatArcs.forEach { d ->
             addPath(
                 addPathNodes(d),
                 stroke = SolidColor(Color.White),
-                strokeLineWidth = 1.8f,
+                strokeLineWidth = 1.3f,
                 strokeLineCap = StrokeCap.Butt,
                 strokeLineJoin = StrokeJoin.Miter,
             )
         }
-        addPath(addPathNodes(circle(9f, 7f, 1.7f)), fill = SolidColor(Color.White))
+        RepeatHeads.forEach { d ->
+            addPath(addPathNodes(d), fill = SolidColor(Color.White))
+        }
+        if (one) addPath(addPathNodes(circle(9f, 9f, 1.5f)), fill = SolidColor(Color.White))
     }.build()
+
+    /** The normal circular two-arrow loop people mean by 🔄. */
+    val Repeat: ImageVector = repeatGlyph(one = false)
+
+    /** The same loop with one filled dot at its centre for the single item. */
+    val RepeatOne: ImageVector = repeatGlyph(one = true)
     /**
      * A geometric heart: two straight lobes, a notched top, one bottom
      * point. No curves, like the rest of the set - the favourite mark.

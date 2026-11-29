@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.CircleShape
@@ -222,7 +223,7 @@ internal fun PlayerStatusRow(
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
     ) {
         SmallAction(
             if (model.isFav) KleeampIcons.HeartFilled else KleeampIcons.Heart,
@@ -243,7 +244,7 @@ internal fun PlayerStatusRow(
             RepeatAction(repeat = model.state.repeat) { actions.onCycleRepeat() }
         }
         SpeedAction(speed = model.state.speed) { actions.onOpenSpeed() }
-        OverflowButton({ menuOpen = true }, size = 16)
+        OverflowButton({ menuOpen = true }, size = 18)
     }
 
     if (menuOpen) {
@@ -568,7 +569,7 @@ internal fun sourceLine(shownStation: Station?): String {
 }
 
 
-/** A toolbar key: compact 15dp icon in a 44dp touch target. */
+/** A toolbar key: 18dp icon in a 40dp touch target. */
 @Composable
 internal fun SmallAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -585,7 +586,7 @@ internal fun SmallAction(
             .microPress(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, description, Modifier.size(15.dp), tint = tint ?: p.inkSecondary)
+        Icon(icon, description, Modifier.size(18.dp), tint = tint ?: p.inkSecondary)
         // On-state dot under the icon: overlay only, so the 40dp target
         // never changes size. Same marker as the hero ShuffleAction.
         if (dot) {
@@ -630,15 +631,19 @@ internal fun SpeedAction(speed: Float, onClick: () -> Unit) {
     }
 }
 
+/** One glyph per repeat mode; Off and All share the loop, One adds its dot. */
+internal fun repeatIcon(repeat: Repeat): ImageVector = when (repeat) {
+    Repeat.Off -> KleeampIcons.Repeat
+    Repeat.All -> KleeampIcons.Repeat
+    Repeat.One -> KleeampIcons.RepeatOne
+}
+
 /** Repeat mode as an icon key: taps cycle off/all/one like cliamp. */
 @Composable
 internal fun RepeatAction(repeat: Repeat, onClick: () -> Unit) {
     val p = LocalPalette.current
     SmallAction(
-        when (repeat) {
-            Repeat.One -> KleeampIcons.RepeatOne
-            else -> KleeampIcons.Repeat
-        },
+        repeatIcon(repeat),
         when (repeat) {
             Repeat.Off -> "repeat off"
             Repeat.All -> "repeat all"

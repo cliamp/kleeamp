@@ -1,3 +1,4 @@
 .agents/** linguist-vendored
 .opencode/** linguist-vendored
 .claude/** linguist-documentation
+android/tools/*.py linguist-detectable=false

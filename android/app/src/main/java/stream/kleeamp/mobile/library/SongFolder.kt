@@ -207,6 +207,12 @@ fun artistsOf(songs: List<Station>): List<ArtistGroup> {
  */
 fun Station.browseAlbumName(): String = album.ifBlank { "unknown album" }
 
+/** Whether a menu jump has a real album tag, not the shared "unknown album" group. */
+internal fun Station.hasAlbumBrowseTarget(): Boolean = album.isNotBlank()
+
+/** Whether a menu jump has a real artist attribution, not "unknown artist". */
+internal fun Station.hasArtistBrowseTarget(): Boolean = browseArtistName() != "unknown artist"
+
 /** Local-songs sub-tabs: the flat list plus album and artist categories. */
 enum class LocalSongsTab(val label: String) {
     Songs("songs"), Albums("albums"), Artists("artists"),

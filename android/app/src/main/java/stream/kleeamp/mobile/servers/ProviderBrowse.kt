@@ -71,6 +71,13 @@ fun ProviderTrack.toStation(
     dateAdded = dateAdded,
 )
 
+/** The account id encoded in [toStation]'s id, so a saved favourite can drill back into it. */
+internal fun Station.providerAccountId(): String? =
+    takeIf { source == StationSource.Provider }
+        ?.id?.removePrefix("prov:")
+        ?.substringBefore(":")
+        ?.takeIf { it.isNotBlank() }
+
 /**
  * Parses the ISO-8601 timestamps Subsonic and Jellyfin use for `created` /
  * `DateCreated` into epoch seconds. Anything unreadable counts as unknown

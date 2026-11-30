@@ -691,6 +691,16 @@ fun KleeampRoot(
                         onOpenAlbum = { name, albumArtist ->
                             navController.navigate(LibraryAlbum(name, albumArtist, "local-songs"))
                         },
+                        onOpenProviderArtist = { accountId, name, coverUrl ->
+                            navController.navigate(
+                                LibraryProviderArtist(accountId, name, coverUrl),
+                            )
+                        },
+                        onOpenProviderAlbum = { accountId, name, albumArtist ->
+                            navController.navigate(
+                                LibraryProviderAlbum(accountId, name, albumArtist),
+                            )
+                        },
                         onOpenAddSongs = { addSongsTarget = AddSongsTarget.Favorites },
                         shuffled = shuffled,
                         onToggleShuffle = { player.toggleShuffle() },
@@ -724,6 +734,9 @@ fun KleeampRoot(
                         onInfo = { s -> navController.navigate(LibrarySongInfo(s.url)) },
                         onOpenArtist = { name, coverUrl ->
                             navController.navigate(LibraryArtist(name, slug, coverUrl))
+                        },
+                        onOpenAlbum = { name, albumArtist ->
+                            navController.navigate(LibraryAlbum(name, albumArtist, slug))
                         },
                         onOpenAddSongs = { addSongsTarget = AddSongsTarget.Playlist(slug) },
                         shuffled = shuffled,

@@ -105,6 +105,13 @@ class LocalGroupingTest {
         assertEquals("unknown album", song("t2", album = " ").browseAlbumName())
     }
 
+    @Test fun browseTargetsOnlyExistForTaggedSongs() {
+        assertTrue(song("t1").hasAlbumBrowseTarget())
+        assertFalse(song("t2", album = " ").hasAlbumBrowseTarget())
+        assertTrue(song("t3").hasArtistBrowseTarget())
+        assertFalse(song("t4", artist = "", albumArtist = "").hasArtistBrowseTarget())
+    }
+
     @Test fun browseArtistNamePrefersAlbumArtist() {
         val tagged = song("t1", artist = "Alan Walker, Ava Max", albumArtist = "Alan Walker")
         assertEquals("Alan Walker", tagged.browseArtistName())

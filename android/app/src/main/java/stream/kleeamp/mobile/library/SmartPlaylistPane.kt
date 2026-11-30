@@ -79,6 +79,7 @@ import stream.kleeamp.mobile.servers.ProviderCatalog
 import stream.kleeamp.mobile.servers.displayName
 import stream.kleeamp.mobile.servers.ProviderSpec
 import stream.kleeamp.mobile.servers.SftpLibrary
+import stream.kleeamp.mobile.servers.providerAccountId
 import stream.kleeamp.mobile.chrome.rememberStationThumbnail
 import stream.kleeamp.mobile.chrome.BackChevron
 import stream.kleeamp.mobile.chrome.Chip
@@ -138,6 +139,8 @@ fun LibrarySmartPlaylistPane(
     onAddToPlaylist: (Station) -> Unit = {},
     onOpenArtist: (String, String) -> Unit = { _, _ -> },
     onOpenAlbum: (String, String) -> Unit = { _, _ -> },
+    onOpenProviderArtist: (String, String, String) -> Unit = { _, _, _ -> },
+    onOpenProviderAlbum: (String, String, String) -> Unit = { _, _, _ -> },
     /** Opens the add-songs sheet over this page; the sheet writes per tap. */
     onOpenAddSongs: () -> Unit = {},
     shuffled: Boolean = false,
@@ -293,14 +296,37 @@ fun LibrarySmartPlaylistPane(
         menuFor?.let { s ->
             val downloaded = pl?.kind == SmartKind.Downloads
             // Same names the Albums/Artists tabs group under, so the jump
-            // opens a page that actually contains this song.
-            val localSong = s.source == StationSource.Local && pl?.kind == SmartKind.LocalSongs
-            val openSongAlbum: (() -> Unit)? = if (localSong) {
-                { onOpenAlbum(s.browseAlbumName(), s.albumArtist) }
-            } else null
-            val openSongArtist: (() -> Unit)? = if (localSong) {
-                { onOpenArtist(s.browseArtistName(), s.url) }
-            } else null
+            // opens a page that actually contains this song. Local songs open
+            // the library pages; provider favourites open their own account.
+            val fromLibrary = pl?.kind == SmartKind.LocalSongs ||
+                pl?.kind == SmartKind.Favorites
+            val localSong = s.source == StationSource.Local && fromLibrary
+            val providerSong = s.source == StationSource.Provider &&
+                pl?.kind == SmartKind.Favorites
+            val openSongAlbum: (() -> Unit)? = when {
+                localSong && s.hasAlbumBrowseTarget() -> {
+                    { onOpenAlbum(s.browseAlbumName(), s.albumArtist) }
+                }
+                providerSong && s.hasAlbumBrowseTarget() -> {
+                    val accountId = s.providerAccountId()
+                    if (accountId != null) {
+                        { onOpenProviderAlbum(accountId, s.browseAlbumName(), s.albumArtist) }
+                    } else null
+                }
+                else -> null
+            }
+            val openSongArtist: (() -> Unit)? = when {
+                localSong && s.hasArtistBrowseTarget() -> {
+                    { onOpenArtist(s.browseArtistName(), s.url) }
+                }
+                providerSong && s.hasArtistBrowseTarget() -> {
+                    val accountId = s.providerAccountId()
+                    if (accountId != null) {
+                        { onOpenProviderArtist(accountId, s.browseArtistName(), s.url) }
+                    } else null
+                }
+                else -> null
+            }
             ContextMenuSheet(
                 title = s.name,
                 subtitle = smartMenuSubtitle(s),

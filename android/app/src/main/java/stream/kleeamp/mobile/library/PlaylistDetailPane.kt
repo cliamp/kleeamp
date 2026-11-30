@@ -184,6 +184,7 @@ fun LibraryPlaylistPane(
     onPlayNext: (Station) -> Unit = {},
     onInfo: ((Station) -> Unit)? = null,
     onOpenArtist: (String, String) -> Unit = { _, _ -> },
+    onOpenAlbum: (String, String) -> Unit = { _, _ -> },
     /** Opens the add-songs sheet over this page; the sheet writes per tap. */
     onOpenAddSongs: () -> Unit = {},
     shuffled: Boolean = false,
@@ -321,6 +322,16 @@ fun LibraryPlaylistPane(
                                     vm.onEvent(PlaylistDetailViewModel.Event.ToggleFavorite(s))
                                 },
                                 onAddToPlaylist = { onAddToPlaylist(s) },
+                                onOpenAlbum = if (s.source == StationSource.Local &&
+                                    s.hasAlbumBrowseTarget()
+                                ) {
+                                    { onOpenAlbum(s.browseAlbumName(), s.albumArtist) }
+                                } else null,
+                                onOpenArtist = if (s.source == StationSource.Local &&
+                                    s.hasArtistBrowseTarget()
+                                ) {
+                                    { onOpenArtist(s.browseArtistName(), s.url) }
+                                } else null,
                                 onInfo = info?.let { show -> { show(s) } },
                             ),
                         ),

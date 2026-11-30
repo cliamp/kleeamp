@@ -145,42 +145,6 @@ internal fun UpNextBadge(
     }
 }
 
-/**
- * Lyrics key for the Now Playing page: the outlined badge with only the
- * lyrics glyph, matching the Up Next badge beside it (icon plus count, no
- * words either). Opens the lyrics sheet stacked over the player. 40dp like
- * the other page keys. Thin accent border, always: whether this track has
- * words is the page's business, and a key that dims before you open it reads
- * as broken rather than as an answer.
- */
-@Composable
-internal fun LyricsBadge(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val p = LocalPalette.current
-    Box(
-        modifier
-            .height(40.dp)
-            .semantics { role = Role.Button }
-            .microPress(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .border(0.5.dp, p.accent, RoundedCornerShape(KleeampShape.small))
-                .padding(horizontal = 10.dp, vertical = 7.dp),
-        ) {
-            Icon(
-                KleeampIcons.Lyrics,
-                "open lyrics",
-                Modifier.size(16.dp),
-                tint = p.accent,
-            )
-        }
-    }
-}
-
 /** Compact outlined header control, with a full-height touch target. */
 @Composable
 internal fun UpNextButton(

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,8 +68,6 @@ import stream.kleeamp.mobile.chrome.NoticeHost
 import stream.kleeamp.mobile.chrome.QueueConfirmHost
 import stream.kleeamp.mobile.player.MiniPlayer
 import stream.kleeamp.mobile.player.NowPlayingSheet
-import stream.kleeamp.mobile.player.LyricsSheet
-import stream.kleeamp.mobile.lyrics.LyricsViewModel
 import stream.kleeamp.mobile.chrome.Tab
 import stream.kleeamp.mobile.search.SearchScreen
 import stream.kleeamp.mobile.library.FavScope
@@ -204,9 +201,6 @@ fun KleeampRoot(
     // to reopen.
     var upNextOpen by rememberSaveable { mutableStateOf(false) }
     var scopeOpen by rememberSaveable { mutableStateOf(false) }
-    // Synced lyrics stack over the player exactly like Up Next and Scope:
-    // the player sheet underneath stays open, back peels one layer back.
-    var lyricsOpen by rememberSaveable { mutableStateOf(false) }
     // The add-to-playlist picker is a bottom sheet over whatever opened it,
     // not a page: the tapped song arrives as the Station itself, so there is
     // no re-resolve and no "song gone". Holds the song only (not saveable:
@@ -969,28 +963,11 @@ fun KleeampRoot(
         // composed list: the menu's exact slide, scrim, corners, handle,
         // swipe-down and back-dismiss carry the whole screen, and the
         // previous page shows through instead of an empty page.
-        // One lyrics view model behind both the player key and the sheet it
-        // opens: the key's dim state and the page read the same lookup, and
-        // the player page's visibility is what starts it (see
-        // LyricsViewModel.start).
-        val lyricsVm = app?.let { kleeamp ->
-            appViewModel { LyricsViewModel(kleeamp.player, kleeamp.prefs, kleeamp.lyrics) }
-        }
         if (playerOpen) {
-            // Lyrics lookups follow the player page: opening it lights the
-            // key once the current track's lyrics land, closing it stops the
-            // network work entirely.
-            lyricsVm?.let { vm ->
-                DisposableEffect(vm) {
-                    vm.start()
-                    onDispose { vm.stop() }
-                }
-            }
             NowPlayingSheet(
                 vm = appViewModel { app -> NowPlayingViewModel(app.player, app.prefs) },
                 onOpenScope = { scopeOpen = true },
                 onOpenUpNext = { upNextOpen = true },
-                onOpenLyrics = { lyricsOpen = true },
                 onDismiss = { playerOpen = false },
             )
         }
@@ -1014,14 +991,6 @@ fun KleeampRoot(
                 playing = playerState.playing,
                 onDismiss = { scopeOpen = false },
             )
-        }
-        if (lyricsOpen) {
-            lyricsVm?.let { vm ->
-                LyricsSheet(
-                    vm = vm,
-                    onDismiss = { lyricsOpen = false },
-                )
-            }
         }
         // The add-to-playlist picker stacks over whatever opened it and
         // peels back to exactly that: the song stays composed underneath.

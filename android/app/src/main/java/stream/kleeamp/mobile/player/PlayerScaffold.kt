@@ -184,9 +184,6 @@ internal fun PortraitPlayer(
     // stable and cannot feed back into the plate size.
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     var plateWidthPx by remember { mutableIntStateOf(0) }
-    // Dimmed until this track has lyrics loaded: the key must not promise a
-    // page that will be empty. The sheet itself starts (or retries) the
-    // lookup, so a dim key stays tappable.
     val edge = if (plateWidthPx > 0) {
         // Shaved a little: the rows sit just outside the plate edges so
         // the sides don't read as empty.
@@ -227,7 +224,6 @@ internal fun PortraitPlayer(
         ) {
             BackChevron(actions.onBack)
             Spacer(Modifier.weight(1f))
-            LyricsBadge(actions.onOpenLyrics)
             UpNextBadge(model.upNextCount, actions.onOpenUpNext)
         }
         // Tight: buys room back for the plate (see pinned text lines).
@@ -415,7 +411,6 @@ internal fun LandscapePlayer(
                 Box(Modifier.weight(1f).padding(end = 12.dp)) {
                     PlayerMeta(model)
                 }
-                LyricsBadge(actions.onOpenLyrics)
                 UpNextBadge(model.upNextCount, actions.onOpenUpNext)
             }
             Spacer(Modifier.weight(1f))

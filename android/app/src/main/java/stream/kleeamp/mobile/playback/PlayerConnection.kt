@@ -653,10 +653,9 @@ class PlayerConnection(
     }
 
     /**
-     * Seeks to an absolute time, for tapping a lyric line. Goes through
-     * [primeSeek] like every other seek, so tapping a line on a track that is
-     * still probing starts there instead of being dropped; live streams and
-     * unknown lengths ignore it.
+     * Seeks to an absolute time. Goes through [primeSeek] like every other
+     * seek, so a seek on a track that is still probing starts there instead of
+     * being dropped; live streams and unknown lengths ignore it.
      */
     fun seekToMs(ms: Long) {
         val station = PlaybackBus.station.value ?: return
